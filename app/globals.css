@@ -1,26 +1,513 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f5f7fb;
+  --foreground: #111111;
+  --muted: #666666;
+  --primary: #e8000d;
+  --primary-dark: #c40009;
+  --surface: rgba(255, 255, 255, 0.72);
+  --line: rgba(17, 17, 17, 0.1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: auto;
 }
 
 body {
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ─── Header ─────────────────────────────────────────── */
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  padding: 22px 32px;
+  color: #111;
+}
+
+.header-container {
+  width: 100%;
+  max-width: 1520px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+}
+
+.brand-logo {
+  width: auto;
+  height: 54px;
+}
+
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(17, 17, 17, 0.75);
+  transition: color 0.3s ease;
+}
+
+.nav-link:hover {
+  color: var(--primary);
+}
+
+.header-cta,
+.primary-btn,
+.secondary-btn,
+.mobile-cta {
+  border-radius: 999px;
+  padding: 14px 22px;
+  font-size: 14px;
+  font-weight: 700;
+  transition: transform 0.3s ease, background 0.3s ease, color 0.3s ease;
+}
+
+.header-cta {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 12px 30px rgba(232, 0, 13, 0.22);
+}
+
+.header-cta:hover,
+.primary-btn:hover,
+.secondary-btn:hover {
+  transform: translateY(-2px);
+}
+
+.mobile-menu-btn {
+  display: none;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  background: #fff;
+  color: #111;
+  padding: 110px 32px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  font-size: 42px;
+  z-index: 99;
+}
+
+.mobile-cta {
+  background: var(--primary);
+  color: #fff;
+  width: fit-content;
+  font-size: 16px;
+}
+
+/* ─── Hero ─────────────────────────────────────────────
+   Structure mirrors findrealestate.com exactly:
+   hero-root (position: relative; height: 350vh mobile / 500vh 768px+)
+   └── hero-top (position: sticky; top: 0; height: 100vh)
+       ├── hero-bg-layers (position: absolute; inset: 0)
+       │   ├── hero-back           (sky / bg photo, full cover)
+       │   ├── hero-house-main     (3D render, top: 60vh, 334px/1708px tall)
+       │   ├── hero-composite      (duplicate, opacity: 0)
+       │   ├── hero-clouds         (2 cloud PNGs, exact pixel positions)
+       │   ├── hero-logo-bg        (brand watermark)
+       │   └── hero-smoke          (smoke.png, GSAP yPercent: 70 → 0)
+       └── hero-content            (grid, align-items: center, pb: 150px/228px)
+   └── outer div
+       └── hero-overlap            (position: absolute; top: 0; bottom: 100vh)
+           ├── hero-overlap-smoke
+           └── hero-overlap-overlay
+──────────────────────────────────────────────────────── */
+
+.hero-root {
+  position: relative;
+  height: 200vh;
+  margin-bottom: -100vh;
+  /* visibility: hidden set inline; GSAP reveals on load */
+}
+
+.hero-top {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── Background layer stack ── */
+
+.hero-bg-layers {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+/* 1. Sky / atmospheric background — full cover */
+.hero-back {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+/* 2. Primary render — starts at 55vh so only top of scene shows, rises on scroll */
+.hero-house-main {
+  position: absolute;
+  top: 55vh;
+  left: 0;
+  right: 0;
+  bottom: -20vh;
+  z-index: 2;
+  pointer-events: none;
+  transform-origin: top center;
+}
+
+/* 3. Composite duplicate — opacity 0, for depth reveal */
+.hero-composite {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero-house-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* 4. Cloud layers */
+.hero-clouds {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hero-cloud {
+  position: absolute;
+  overflow: hidden;
+}
+
+.hero-cloud img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.cloud-a {
+  top: 337px;
+  left: -572px;
+  width: 702px;
+  height: 298px;
+}
+
+.cloud-b {
+  top: 371px;
+  right: -412px;
+  width: 557px;
+  height: 236px;
+}
+
+/* 5. SVG brand watermark — stroke-draw animation on load */
+.hero-logo-svg {
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  width: clamp(480px, 88vw, 1180px);
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  color: #111;
+}
+
+/* 6. Smoke — GSAP sets yPercent: 70 initially, scrolls to 0 */
+.hero-smoke {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 450px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ── Text content ── */
+
+.hero-content {
+  position: relative;
+  z-index: 6;
+  display: grid;
+  align-items: center;
+  height: 100%;
+  padding-bottom: 150px;
+}
+
+.hero-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.hero-title h1 {
+  font-weight: 700;
+  font-size: 54px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-align: center;
+  color: #151717;
+  margin: 0;
+}
+
+.hero-accent {
+  color: var(--primary);
+}
+
+.hero-text {
+  margin: 15px 0 0;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+  color: rgba(17, 17, 17, 0.6);
+}
+
+.hero-text .em {
+  font-style: normal;
+  color: rgba(17, 17, 17, 0.4);
+}
+
+.hero-actions {
+  margin: 30px 0 0;
+  display: flex;
+  justify-content: center;
+}
+
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #151717;
+  color: #fff;
+  border-radius: 999px;
+  padding: 14px 24px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: transform 0.3s ease, background 0.3s ease;
+}
+
+.hero-btn:hover {
+  transform: translateY(-2px);
+  background: #2a2a2a;
+}
+
+/* ── Overlap — bleeds hero into next section ── */
+
+.hero-overlap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 100vh;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero-overlap-smoke {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100px;
+  height: 450px;
+}
+
+.hero-overlap-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), var(--background));
+}
+
+/* ─── Why Us ────────────────────────────────────────── */
+
+.why-root {
+  background: #fff;
+  padding: 100px 0 120px;
+}
+
+.why-container {
+  width: 100%;
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+.why-grid {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 0 60px;
+  align-items: start;
+}
+
+.why-label {
+  padding-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(17, 17, 17, 0.45);
+}
+
+.why-text {
+  display: block;
+}
+
+/* Each line is a relative block so the mask can overlay it */
+.why-line {
+  position: relative;
+  display: block;
+  width: fit-content;
+  font-size: clamp(32px, 3.6vw, 56px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: #2d2d2d;
+}
+
+.why-line--accent {
+  color: #ff0000;
+}
+
+/* Mask: white overlay, full width, animates scaleX 1→0 */
+.why-mask {
+  position: absolute;
+  inset: 10% -1% -10% 0;
+  background: rgba(255, 255, 255, 0.92);
+  z-index: 1;
+}
+
+/* Gray / secondary copy */
+.why-em {
+  color: rgba(17, 17, 17, 0.35);
+}
+
+/* Red accent for the final phrase */
+.why-accent {
+  color: var(--primary);
+  font-style: normal;
+}
+
+/* Contained video below text */
+.why-preview {
+  margin-top: 80px;
+  overflow: hidden;
+  border-radius: 4px;
+  line-height: 0;
+}
+
+.why-preview video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ─── Responsive ────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .desktop-nav,
+  .header-cta {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: block;
+  }
+
+  .site-header {
+    padding: 18px 20px;
+  }
+
+  .brand-logo {
+    height: 44px;
+  }
+}
+
+@media (min-width: 768px) {
+  .hero-root {
+    height: 250vh;
+    margin-bottom: 0;
+  }
+
+  .hero-house-main {
+    top: 52vh;
+    bottom: -30vh;
+  }
+
+  .hero-smoke {
+    height: 620px;
+  }
+
+  .hero-content {
+    padding-bottom: 228px;
+  }
+
+  .hero-title h1 {
+    font-size: 80px;
+  }
+
+  .hero-text {
+    font-size: 32px;
+  }
+
+  .hero-actions {
+    margin-top: 40px;
+  }
+
+  .hero-overlap-smoke {
+    height: 620px;
+    bottom: 309px;
+  }
+
+  .hero-overlap-overlay {
+    height: 309px;
+  }
 }
