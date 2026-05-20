@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Menu, X, ChevronDown } from "lucide-react";
 
 const navItems = [
@@ -15,9 +15,16 @@ const navItems = [
 
 export default function Header() {
     const [open, setOpen] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
+
+    useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.8);
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => window.removeEventListener("scroll", onScroll);
+    }, []);
 
     return (
-        <header className="site-header">
+        <header className={`site-header${scrolled ? " site-header--scrolled" : ""}`}>
             <div className="header-container">
                 <Link href="/" className="header-logo" aria-label="FranknDesign Homepage">
                     <Image

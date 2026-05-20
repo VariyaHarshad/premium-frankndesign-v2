@@ -11,7 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const FIND = {
     back:  "https://findrealestate.com/_next/static/media/back.f53e9773.jpg",
-    house: "https://findrealestate.com/_next/static/media/house.8ed9b3db.png",
+    house: "/assets/images/hero-main.webp",
     cloud: "https://findrealestate.com/_next/static/media/cloud.c8800fa9.png",
     smoke: "https://findrealestate.com/_next/static/media/smoke.9f683cb4.png",
 };

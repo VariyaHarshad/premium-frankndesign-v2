@@ -37,8 +37,8 @@ export default function WhyUs() {
 
             gsap.from(".why-label", {
                 opacity: 0,
-                y: 12,
-                duration: 0.8,
+                x: -18,
+                duration: 0.75,
                 ease: "power3.out",
                 scrollTrigger: { trigger: sectionRef.current, start: "top 80%" },
             });
@@ -53,6 +53,7 @@ export default function WhyUs() {
                 <div className="why-grid">
 
                     <div className="why-label">
+                        <span className="why-label-dash" />
                         <span>Why FranknDesign</span>
                     </div>
 
